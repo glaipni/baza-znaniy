@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'baza-znaniy-pwa-v1';
+var CACHE_NAME = 'baza-znaniy-pwa-v5';
 var PRECACHE_URLS = [
   './',
   './index.html',
@@ -49,24 +49,24 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Only handle same-origin requests; let external pack URLs go directly to network
+  // Never cache Supabase live leaderboard requests (network-only)
+  if (url.hostname.indexOf('supabase.co') !== -1) return;
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: serve cached index.html offline-first, fallback to network
+  // Navigation requests: network-first so updates arrive automatically, fallback to cache offline
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then(function (cached) {
-        if (cached) return cached;
-        return fetch(req).then(function (resp) {
-          if (resp && resp.status === 200) {
-            var copy = resp.clone();
-            caches.open(CACHE_NAME).then(function (cache) {
-              cache.put('./index.html', copy);
-            });
-          }
-          return resp;
-        }).catch(function () {
-          return caches.match('./');
+      fetch(req).then(function (resp) {
+        if (resp && resp.status === 200) {
+          var copy = resp.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put('./index.html', copy);
+          });
+        }
+        return resp;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (cached) {
+          return cached || caches.match('./');
         });
       })
     );
