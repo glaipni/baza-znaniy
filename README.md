@@ -55,3 +55,6 @@
 
 ## Обновление до v5 (живой топ Supabase)
 Общий онлайн-рейтинг через Supabase с резервом на кодах `BZ1:`. SQL и инструкция деплоя — в [`DEPLOY_UPDATE.md`](./DEPLOY_UPDATE.md).
+
+## Обновление до v6 (уникальные имена + аватарки + mobile CSS fix)
+SQL-миграция (колонка `avatar`, уникальный индекс `lower(name)`, RLS и `notify pgrst`) и шаги деплоя — в [`DEPLOY_UPDATE.md`](./DEPLOY_UPDATE.md).

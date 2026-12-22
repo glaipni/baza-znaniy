@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE_NAME = 'baza-znaniy-pwa-v5';
+var CACHE_NAME = 'baza-znaniy-pwa-v6';
 var PRECACHE_URLS = [
   './',
   './index.html',

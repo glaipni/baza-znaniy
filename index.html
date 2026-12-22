@@ -630,10 +630,12 @@
       font-size: 0.88rem;
     }
     .lb-table th, .lb-table td {
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-bottom: 1px solid var(--border);
       text-align: left;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .lb-table th {
       font-size: 0.72rem;
@@ -1049,6 +1051,149 @@
     details.offline-codes summary::-webkit-details-marker { display: none; }
     details.offline-codes[open] summary { margin-bottom: 10px; }
 
+    /* === V6 MOBILE ZERO-OVERFLOW + AVATAR PICKER + NAME ERROR === */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    main, .main-wrap, .container, .app, .view, .card, .question-card,
+    .quiz-q-text, .question-text, .options-list, .opt-btn, .option,
+    .opt-text, .option-text, .feedback-box, .feedback-text, .explanation,
+    .open-card-box, .open-answer-reveal, .open-answer-text,
+    .bank-item, .bank-q-text, .mistake-card, .mistake-q,
+    .lb-table-wrap, .lb-row, .lb-info, .lb-name-cell, .podium-card,
+    .form-grid, .form-row-2, .field, .section-head > div {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: normal;
+    }
+    .btn {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    .opt-btn {
+      align-items: flex-start;
+      max-width: 100%;
+    }
+    .opt-btn .opt-key, .opt-btn .opt-mark, .opt-btn .opt-check, .opt-btn .opt-letter,
+    .opt-btn input[type="checkbox"], .opt-btn input[type="radio"],
+    .tag, .lb-avatar, .podium-medal {
+      flex-shrink: 0;
+    }
+    .opt-btn .opt-text, .opt-btn .opt-body, .opt-btn > span:not(.opt-status):not(.opt-key):not(.opt-mark):not(.opt-letter) {
+      min-width: 0;
+      flex: 1 1 auto;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .opt-btn .opt-status {
+      flex-shrink: 0;
+      white-space: nowrap;
+      margin-left: 6px;
+    }
+    code, pre {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .lb-table {
+      width: 100%;
+      table-layout: auto;
+    }
+    .lb-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lb-avatar {
+      overflow: hidden;
+      line-height: 1;
+    }
+    .lb-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile-head-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      min-width: 0;
+    }
+    .profile-avatar-preview {
+      width: 52px;
+      height: 52px;
+      font-size: 1.45rem;
+      border: 2px solid var(--border);
+    }
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+    @media (max-width: 420px) {
+      .avatar-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .avatar-pick-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .avatar-pick-btn:active { transform: scale(0.94); }
+    .avatar-pick-btn.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .avatar-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .name-error-msg {
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 4px 0 0;
+      display: none;
+    }
+    .name-error-msg.show { display: block; }
+    @media (max-width: 480px) {
+      .card { padding: 14px 12px; }
+      .opt-btn { padding: 10px 10px; gap: 8px; font-size: 0.92rem; }
+      .quiz-q-text { font-size: 1.03rem; }
+      .lb-table { font-size: 0.8rem; }
+      .lb-table th, .lb-table td { padding: 8px 4px; }
+      .podium-grid { gap: 6px; }
+      .podium-card { padding: 8px 4px; }
+      .podium-card.pos-1 { padding: 12px 4px; }
+      .podium-name { font-size: 0.76rem; }
+      .podium-meta { font-size: 0.65rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -1409,16 +1554,37 @@
         </div>
         <div class="sb-msg" id="sbErrorMsg" role="status"></div>
         <div class="form-grid">
+          <div class="profile-head-row">
+            <span class="lb-avatar profile-avatar-preview" id="profileAvatarPreview">👤</span>
+            <div style="min-width:0; flex:1 1 auto;">
+              <div style="font-weight:700; font-size:0.95rem;" id="profileNamePreview">Ваш профиль</div>
+              <div class="field-hint" style="margin:2px 0 0;">Уникальное имя (2–24 символа, без учёта регистра)</div>
+            </div>
+          </div>
           <div class="form-row-2">
             <div class="field">
               <label class="field-label" for="myNameInput">Моё имя в топе</label>
-              <input type="text" id="myNameInput" class="input" maxlength="32" placeholder="Например: Алексей">
+              <div style="display:flex; gap:6px; align-items:center; min-width:0;">
+                <input type="text" id="myNameInput" class="input" maxlength="24" placeholder="Например: БыстрыйБайт_42" style="flex:1 1 auto; min-width:0;">
+                <button type="button" class="btn btn-secondary btn-sm" id="randomNameBtn" style="flex-shrink:0;" title="Сгенерировать случайный ник">🎲 Случайное</button>
+              </div>
+              <p class="name-error-msg" id="nameErrorMsg" role="alert"></p>
             </div>
             <div class="field" style="justify-content:flex-end;">
               <button type="button" class="btn btn-primary btn-block" id="syncLeaderboardBtn">Отправить и обновить</button>
             </div>
           </div>
-          <div class="field-hint" style="margin:0;">Ваш постоянный ID устройства: <code id="myPlayerIdText">—</code> (обновляется только ваша строка).</div>
+          <div class="field">
+            <span class="field-label">Аватарка</span>
+            <div class="avatar-picker-grid" id="avatarPickerGrid" aria-label="Выбор аватарки"></div>
+            <div class="avatar-actions-row">
+              <label class="btn btn-secondary btn-sm" for="avatarFileInput" style="cursor:pointer;">Загрузить фото</label>
+              <input type="file" id="avatarFileInput" accept="image/*" style="display:none;">
+              <button type="button" class="btn btn-ghost btn-sm" id="resetAvatarBtn">Сбросить</button>
+              <span class="field-hint" style="margin:0;">Сжимается до 96×96 JPEG (~5 КБ)</span>
+            </div>
+          </div>
+          <div class="field-hint" style="margin:0;">ID устройства: <code id="myPlayerIdText">—</code> (обновляется только ваша строка).</div>
         </div>
       </div>
 
@@ -1612,7 +1778,8 @@
         streak: 'qb_pwa_streak_v5',
         profileName: 'qb_pwa_name_v5',
         friends: 'qb_pwa_friends_v5',
-        playerId: 'qb_pwa_player_id_v5'
+        playerId: 'qb_pwa_player_id_v5',
+        avatar: 'qb_pwa_avatar_v5'
       };
       function migrateStorageToV5() {
         try {
@@ -1693,6 +1860,9 @@
         sbError: '',
         sbLastSync: '',
         sbSyncing: false,
+        myAvatar: '',
+        sbAvatarMissing: false,
+        nameError: '',
       };
 
       function esc(v) {
@@ -1868,6 +2038,12 @@
           storage.set(KEYS.playerId, pid);
         }
         state.playerId = pid;
+        var av = storage.get(KEYS.avatar, '');
+        state.myAvatar = typeof av === 'string' ? av : '';
+        if (!state.myName || state.myName.trim().toLowerCase() === 'я') {
+          state.myName = generateRandomNickname();
+          storage.set(KEYS.profileName, state.myName);
+        }
 
         var th = storage.get(KEYS.theme, null);
         var prefersDark = false;
@@ -2570,7 +2746,142 @@
         }
       }
 
-      // === SUPABASE LIVE LEADERBOARD ===
+      // === V6 AVATAR PRESETS & RENDERING ===
+      var PRESET_AVATARS = [
+        { id: 'p:#2563eb:🦊', bg: '#2563eb', glyph: '🦊' },
+        { id: 'p:#0d9488:🐱', bg: '#0d9488', glyph: '🐱' },
+        { id: 'p:#7c3aed:🐼', bg: '#7c3aed', glyph: '🐼' },
+        { id: 'p:#ea580c:🦉', bg: '#ea580c', glyph: '🦉' },
+        { id: 'p:#db2777:🐰', bg: '#db2777', glyph: '🐰' },
+        { id: 'p:#059669:🐸', bg: '#059669', glyph: '🐸' },
+        { id: 'p:#4f46e5:🚀', bg: '#4f46e5', glyph: '🚀' },
+        { id: 'p:#0284c7:⚡', bg: '#0284c7', glyph: '⚡' },
+        { id: 'p:#ca8a04:🦁', bg: '#ca8a04', glyph: '🦁' },
+        { id: 'p:#dc2626:🔥', bg: '#dc2626', glyph: '🔥' },
+        { id: 'p:#0f766e:🧠', bg: '#0f766e', glyph: '🧠' },
+        { id: 'p:#6d28d9:🎮', bg: '#6d28d9', glyph: '🎮' },
+        { id: 'p:#be185d:🎧', bg: '#be185d', glyph: '🎧' },
+        { id: 'p:#1d4ed8:🛰️', bg: '#1d4ed8', glyph: '🛰️' },
+        { id: 'p:#15803d:🐢', bg: '#15803d', glyph: '🐢' },
+        { id: 'p:#334155:🤖', bg: '#334155', glyph: '🤖' }
+      ];
+
+      function normalizePlayerName(raw) {
+        return String(raw || '').trim().replace(/\s+/g, ' ');
+      }
+
+      var NICK_ADJS = ['Быстрый', 'Умный', 'Тихий', 'Ловкий', 'Яркий', 'Точный', 'Смелый', 'Хитрый', 'Чистый', 'Шустрый', 'Лёгкий', 'Мудрый'];
+      var NICK_NOUNS = ['Байт', 'Запрос', 'Узел', 'Пинг', 'Ключ', 'Кортеж', 'Индекс', 'Пакет', 'Порт', 'Шлюз', 'Блок', 'Граф'];
+
+      function generateRandomNickname() {
+        var adj = NICK_ADJS[Math.floor(Math.random() * NICK_ADJS.length)];
+        var noun = NICK_NOUNS[Math.floor(Math.random() * NICK_NOUNS.length)];
+        var num = Math.floor(10 + Math.random() * 89);
+        return (adj + noun + '_' + num).slice(0, 24);
+      }
+
+      function validatePlayerName(raw) {
+        var clean = normalizePlayerName(raw);
+        if (!clean) return { ok: false, clean: '', error: 'Введите имя (от 2 до 24 символов).' };
+        if (clean.toLowerCase() === 'я') return { ok: false, clean: clean, error: 'Имя «Я» использовать нельзя — выбери или сгенерируй другое.' };
+        if (clean.length < 2) return { ok: false, clean: clean, error: 'Имя слишком короткое — минимум 2 символа.' };
+        if (clean.length > 24) return { ok: false, clean: clean.slice(0, 24), error: 'Имя слишком длинное — максимум 24 символа.' };
+        return { ok: true, clean: clean, error: '' };
+      }
+
+      function setNameError(msg) {
+        state.nameError = msg || '';
+        var el = document.getElementById('nameErrorMsg');
+        if (el) {
+          el.textContent = state.nameError;
+          el.classList.toggle('show', !!state.nameError);
+        }
+      }
+
+      function getInitials(name) {
+        var parts = String(name || '?').trim().split(/\s+/);
+        if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+        return String(name || '?').trim().slice(0, 2).toUpperCase();
+      }
+
+      function avatarColor(name) {
+        var palette = ['#2563eb', '#0d9488', '#7c3aed', '#ea580c', '#db2777', '#059669'];
+        var s = String(name || '');
+        var sum = 0;
+        for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
+        return palette[sum % palette.length];
+      }
+
+      function renderAvatarInner(av, name) {
+        if (typeof av === 'string' && av.indexOf('data:image/') === 0) {
+          return { bg: 'transparent', html: '<img src="' + esc(av) + '" alt="' + esc(name || 'Аватар') + '">' };
+        }
+        if (typeof av === 'string' && av.indexOf('p:') === 0) {
+          var parts = av.split(':');
+          if (parts.length >= 3) {
+            return { bg: parts[1], html: esc(parts.slice(2).join(':')) };
+          }
+        }
+        return { bg: avatarColor(name), html: esc(getInitials(name)) };
+      }
+
+      function renderAvatarPicker() {
+        var grid = document.getElementById('avatarPickerGrid');
+        if (grid) {
+          grid.innerHTML = PRESET_AVATARS.map(function (a) {
+            var act = state.myAvatar === a.id ? ' active' : '';
+            return '<button type="button" class="avatar-pick-btn' + act + '" data-av="' + esc(a.id) + '" style="background:' + a.bg + '" aria-label="Аватар ' + esc(a.glyph) + '">' + esc(a.glyph) + '</button>';
+          }).join('');
+          grid.querySelectorAll('.avatar-pick-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.myAvatar = btn.dataset.av || '';
+              storage.set(KEYS.avatar, state.myAvatar);
+              renderAvatarPicker();
+              renderTopView();
+              scheduleAutoPush();
+            });
+          });
+        }
+        var prev = document.getElementById('profileAvatarPreview');
+        if (prev) {
+          var info = renderAvatarInner(state.myAvatar, state.myName || 'Я');
+          prev.style.background = info.bg;
+          prev.innerHTML = info.html;
+        }
+        var pn = document.getElementById('profileNamePreview');
+        if (pn) pn.textContent = (state.myName && state.myName !== 'Я') ? state.myName : 'Ваш профиль';
+      }
+
+      function compressImageFileToAvatar(file, cb) {
+        if (!file || typeof FileReader === 'undefined') { cb(''); return; }
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var img = new Image();
+            img.onload = function () {
+              try {
+                var size = 96;
+                var canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                var ctx = canvas.getContext('2d');
+                var side = Math.min(img.width, img.height);
+                var sx = Math.floor((img.width - side) / 2);
+                var sy = Math.floor((img.height - side) / 2);
+                ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+                var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                cb(dataUrl || '');
+              } catch (_) { cb(''); }
+            };
+            img.onerror = function () { cb(''); };
+            img.src = ev.target.result;
+          } catch (_) { cb(''); }
+        };
+        reader.onerror = function () { cb(''); };
+        reader.readAsDataURL(file);
+      }
+
+      // === SUPABASE LIVE LEADERBOARD (V6: UNIQUE NAMES + AVATAR FALLBACK) ===
       var SUPABASE_URL = 'https://violvmcapytgjeujpwwm.supabase.co';
       var SUPABASE_ANON_KEY = 'sb_publishable_fMMcH4FwLFhxVRfWzL0Mjg_cZpXF5w4';
       var sbDebounceTimer = null;
@@ -2600,8 +2911,9 @@
           upd.textContent = state.sbLastSync ? ('Обновлено: ' + state.sbLastSync) : '';
         }
         if (msg) {
-          if (state.sbError) {
-            msg.textContent = state.sbError;
+          var notice = state.sbError || (state.sbAvatarMissing ? 'Чтобы аватарки отображались у всех, выполните SQL-миграцию из DEPLOY_UPDATE.md (добавит колонку avatar).' : '');
+          if (notice) {
+            msg.textContent = notice;
             msg.classList.add('show');
           } else {
             msg.textContent = '';
@@ -2618,7 +2930,7 @@
         return hh + ':' + mm + ':' + ss;
       }
 
-      function mapSbError(status, err) {
+      function mapSbError(status) {
         if (status === 404) {
           return 'Таблица public.leaderboard не найдена в Supabase. Выполните SQL из DEPLOY_UPDATE.md один раз — пока показан локальный список / BZ1.';
         }
@@ -2629,6 +2941,35 @@
           return 'Ошибка сервера Supabase (код ' + status + '). Показан локальный список / BZ1.';
         }
         return 'Нет связи с Supabase (интернет или CORS). Показан локальный список / коды BZ1.';
+      }
+
+      function isNameTakenLocally(cleanName) {
+        var target = cleanName.toLowerCase();
+        return (state.remoteRows || []).some(function (r) {
+          return r && r.player_id && r.player_id !== state.playerId && normalizePlayerName(r.name).toLowerCase() === target;
+        });
+      }
+
+      function checkNameUniqueInSupabase(cleanName) {
+        if (isNameTakenLocally(cleanName)) return Promise.resolve({ ok: false, taken: true });
+        if (typeof fetch !== 'function') return Promise.resolve({ ok: true, taken: false });
+        var safePattern = cleanName.replace(/[%_*\\]/g, '\\$&');
+        var url = SUPABASE_URL + '/rest/v1/leaderboard?select=player_id,name&name=ilike.' + encodeURIComponent(safePattern);
+        return fetch(url, {
+          method: 'GET',
+          headers: { 'apikey': SUPABASE_ANON_KEY }
+        }).then(function (resp) {
+          if (!resp || !resp.ok) return { ok: true, taken: false };
+          return resp.json().then(function (rows) {
+            var target = cleanName.toLowerCase();
+            var taken = Array.isArray(rows) && rows.some(function (r) {
+              return r && r.player_id && r.player_id !== state.playerId && normalizePlayerName(r.name).toLowerCase() === target;
+            });
+            return { ok: !taken, taken: taken };
+          });
+        }).catch(function () {
+          return { ok: true, taken: false };
+        });
       }
 
       function fetchRemoteLeaderboard() {
@@ -2646,9 +2987,8 @@
           headers: { 'apikey': SUPABASE_ANON_KEY }
         }).then(function (resp) {
           if (!resp || !resp.ok) {
-            var st = resp ? resp.status : 0;
             state.sbOnline = false;
-            state.sbError = mapSbError(st);
+            state.sbError = mapSbError(resp ? resp.status : 0);
             state.sbSyncing = false;
             updateSbStatusUI();
             renderTopView();
@@ -2664,9 +3004,9 @@
             renderTopView();
             return true;
           });
-        }).catch(function (err) {
+        }).catch(function () {
           state.sbOnline = false;
-          state.sbError = mapSbError(0, err);
+          state.sbError = mapSbError(0);
           state.sbSyncing = false;
           updateSbStatusUI();
           renderTopView();
@@ -2674,30 +3014,8 @@
         });
       }
 
-      function pushMyScoreToSupabase(forceFetchAfter) {
-        if (typeof fetch !== 'function') return Promise.resolve(false);
-        var name = (state.myName || '').trim();
-        var total = Number(state.stats.answered) || 0;
-        var correct = Number(state.stats.correct) || 0;
-        if (!name && total < 1) {
-          if (forceFetchAfter) return fetchRemoteLeaderboard();
-          return Promise.resolve(false);
-        }
-        var streak = Number(state.streak.currentStreak) || 0;
-        var bestStreak = Number(state.streak.bestStreak) || 0;
-        var payload = {
-          player_id: state.playerId || 'anon',
-          name: name || 'Игрок',
-          total: total,
-          correct: correct,
-          streak: streak,
-          best_streak: bestStreak,
-          score: calcScore(correct, total, streak),
-          updated_at: new Date().toISOString()
-        };
+      function sendUpsertPayload(payload, allowRetryNoAvatar, forceFetchAfter) {
         var url = SUPABASE_URL + '/rest/v1/leaderboard?on_conflict=player_id';
-        state.sbSyncing = true;
-        updateSbStatusUI();
         return fetch(url, {
           method: 'POST',
           headers: {
@@ -2707,33 +3025,99 @@
           },
           body: JSON.stringify(payload)
         }).then(function (resp) {
-          if (!resp || !resp.ok) {
+          if (resp && resp.ok) {
+            state.sbOnline = true;
+            state.sbError = '';
+            state.sbLastSync = formatTimeNow();
+            state.sbSyncing = false;
+            setNameError('');
+            if (forceFetchAfter) return fetchRemoteLeaderboard();
+            updateSbStatusUI();
+            return true;
+          }
+          var st = resp ? resp.status : 0;
+          var readBody = (resp && typeof resp.text === 'function')
+            ? resp.text().catch(function () { return ''; })
+            : Promise.resolve('');
+          return readBody.then(function (bodyText) {
+            var bt = String(bodyText || '');
+            // Unique violation: HTTP 409 or PostgreSQL 23505
+            if (st === 409 || bt.indexOf('23505') !== -1 || bt.indexOf('duplicate key') !== -1) {
+              state.sbSyncing = false;
+              setNameError('Имя уже занято — выбери другое.');
+              updateSbStatusUI();
+              return false;
+            }
+            // Missing avatar column in Supabase table -> graceful retry without avatar
+            if (st === 400 && allowRetryNoAvatar && Object.prototype.hasOwnProperty.call(payload, 'avatar') &&
+                (bt.indexOf('avatar') !== -1 || bt.indexOf('PGRST204') !== -1)) {
+              state.sbAvatarMissing = true;
+              var copy = Object.assign({}, payload);
+              delete copy.avatar;
+              return sendUpsertPayload(copy, false, forceFetchAfter);
+            }
             state.sbOnline = false;
-            state.sbError = mapSbError(resp ? resp.status : 0);
+            state.sbError = mapSbError(st);
             state.sbSyncing = false;
             updateSbStatusUI();
             return false;
-          }
-          state.sbOnline = true;
-          state.sbError = '';
-          state.sbLastSync = formatTimeNow();
-          state.sbSyncing = false;
-          if (forceFetchAfter) return fetchRemoteLeaderboard();
-          updateSbStatusUI();
-          return true;
-        }).catch(function (err) {
+          });
+        }).catch(function () {
           state.sbOnline = false;
-          state.sbError = mapSbError(0, err);
+          state.sbError = mapSbError(0);
           state.sbSyncing = false;
           updateSbStatusUI();
           return false;
         });
       }
 
-      function scheduleAutoPush() {
-        var name = (state.myName || '').trim();
+      function pushMyScoreToSupabase(forceFetchAfter) {
+        if (typeof fetch !== 'function') return Promise.resolve(false);
+        var rawName = state.myName || '';
         var total = Number(state.stats.answered) || 0;
-        if (!name && total < 1) return;
+        var correct = Number(state.stats.correct) || 0;
+        var check = validatePlayerName(rawName === 'Я' ? '' : rawName);
+        if (!check.ok) {
+          if (forceFetchAfter) {
+            setNameError(check.error);
+            return fetchRemoteLeaderboard().then(function () { return false; });
+          }
+          if (total < 1) return Promise.resolve(false);
+        }
+        var cleanName = check.ok ? check.clean : normalizePlayerName(rawName || 'Игрок');
+        if (check.ok) setNameError('');
+        state.sbSyncing = true;
+        updateSbStatusUI();
+        return checkNameUniqueInSupabase(cleanName).then(function (u) {
+          if (u && u.taken) {
+            state.sbSyncing = false;
+            setNameError('Имя уже занято — выбери другое.');
+            updateSbStatusUI();
+            return false;
+          }
+          var streak = Number(state.streak.currentStreak) || 0;
+          var bestStreak = Number(state.streak.bestStreak) || 0;
+          var payload = {
+            player_id: state.playerId || 'anon',
+            name: cleanName,
+            total: total,
+            correct: correct,
+            streak: streak,
+            best_streak: bestStreak,
+            score: calcScore(correct, total, streak),
+            updated_at: new Date().toISOString()
+          };
+          if (!state.sbAvatarMissing) {
+            payload.avatar = state.myAvatar || '';
+          }
+          return sendUpsertPayload(payload, !state.sbAvatarMissing, forceFetchAfter);
+        });
+      }
+
+      function scheduleAutoPush() {
+        var check = validatePlayerName(state.myName === 'Я' ? '' : state.myName);
+        var total = Number(state.stats.answered) || 0;
+        if (!check.ok && total < 1) return;
         try {
           if (sbDebounceTimer) clearTimeout(sbDebounceTimer);
           sbDebounceTimer = setTimeout(function () {
@@ -2744,7 +3128,7 @@
 
       function renderTopView() {
         var nameInp = document.getElementById('myNameInput');
-        if (nameInp && nameInp.value !== state.myName) nameInp.value = state.myName;
+        if (nameInp && !nameInp.value && state.myName && state.myName !== 'Я') nameInp.value = state.myName;
 
         updateSbStatusUI();
         var rows = [];
@@ -2756,6 +3140,7 @@
             rows.push({
               isMe: !!isMeRow,
               isRemote: true,
+              avatar: isMeRow ? (state.myAvatar || r.avatar || '') : (r.avatar || ''),
               name: isMeRow ? (state.myName || r.name || 'Я') : (r.name || 'Игрок'),
               total: isMeRow ? Math.max(Number(r.total) || 0, Number(state.stats.answered) || 0) : (Number(r.total) || 0),
               correct: isMeRow ? Math.max(Number(r.correct) || 0, Number(state.stats.correct) || 0) : (Number(r.correct) || 0),
@@ -2768,6 +3153,7 @@
           rows.push({
             isMe: true,
             isRemote: false,
+            avatar: state.myAvatar || '',
             name: state.myName || 'Я',
             total: Number(state.stats.answered) || 0,
             correct: Number(state.stats.correct) || 0,
@@ -2798,18 +3184,7 @@
           return b.streak - a.streak;
         });
 
-        function getInitials(name) {
-          var parts = String(name || '?').trim().split(/\s+/);
-          if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-          return String(name || '?').trim().slice(0, 2).toUpperCase();
-        }
-        function avatarColor(name) {
-          var palette = ['#2563eb', '#0d9488', '#7c3aed', '#ea580c', '#db2777', '#059669'];
-          var s = String(name || '');
-          var sum = 0;
-          for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
-          return palette[sum % palette.length];
-        }
+        renderAvatarPicker();
         var podiumEl = document.getElementById('lbPodium');
         if (podiumEl) {
           if (rows.length >= 2) {
@@ -2821,7 +3196,7 @@
               var pos = ranks[i];
               return '<div class="podium-card pos-' + pos + '">' +
                 '<div class="podium-medal">' + medals[pos] + '</div>' +
-                '<div class="lb-avatar" style="background:' + avatarColor(r.name) + '">' + esc(getInitials(r.name)) + '</div>' +
+                (function(){var ai=renderAvatarInner(r.avatar,r.name);return '<div class="lb-avatar" style="background:'+ai.bg+'">'+ai.html+'</div>';})() +
                 '<div class="podium-name">' + esc(r.name) + (r.isMe ? ' (вы)' : '') + '</div>' +
                 '<div class="podium-score">' + r.score + '</div>' +
                 '<div class="podium-meta">' + r.correct + '/' + r.total + ' · 🔥' + r.streak + '</div>' +
@@ -2846,7 +3221,7 @@
           var meBadge = r.isMe ? ' <span class="tag tag-muted">вы</span>' : '';
           return '<tr class="' + (r.isMe ? 'is-me' : '') + '">' +
             '<td class="' + rankCls + '">' + rankText + '</td>' +
-            '<td><span class="lb-name-cell"><span class="lb-avatar" style="background:' + avatarColor(r.name) + '">' + esc(getInitials(r.name)) + '</span><span><strong>' + esc(r.name) + '</strong>' + meBadge + demoBadge + '</span></span></td>' +
+            '<td><span class="lb-name-cell">' + (function(){var ai=renderAvatarInner(r.avatar,r.name);return '<span class="lb-avatar" style="background:'+ai.bg+'">'+ai.html+'</span>';})() + '<span><strong>' + esc(r.name) + '</strong>' + meBadge + demoBadge + '</span></span></td>' +
             '<td class="lb-score">' + r.score + '</td>' +
             '<td>' + r.correct + ' / ' + r.total + '</td>' +
             '<td>' + (r.total > 0 ? r.acc + '%' : '—') + '</td>' +
@@ -3218,8 +3593,49 @@
 
         // Leaderboard bindings
         document.getElementById('myNameInput').addEventListener('input', function (e) {
-          state.myName = e.target.value.trim().slice(0, 32) || 'Я';
-          storage.set(KEYS.profileName, state.myName);
+          var check = validatePlayerName(e.target.value);
+          if (check.ok) {
+            state.myName = check.clean;
+            storage.set(KEYS.profileName, state.myName);
+          }
+          if (!e.target.value.trim()) setNameError('');
+          else if (!check.ok) setNameError(check.error);
+          else if (isNameTakenLocally(check.clean)) setNameError('Имя уже занято — выбери другое.');
+          else setNameError('');
+          renderAvatarPicker();
+          renderTopView();
+        });
+        var avFile = document.getElementById('avatarFileInput');
+        if (avFile) avFile.addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          compressImageFileToAvatar(f, function (dataUrl) {
+            if (!dataUrl) { toast('Не удалось обработать фото.', 'err'); return; }
+            state.myAvatar = dataUrl;
+            storage.set(KEYS.avatar, state.myAvatar);
+            renderAvatarPicker();
+            renderTopView();
+            scheduleAutoPush();
+            toast('Фото загружено и сжато.', 'ok');
+          });
+        });
+        var rndNameBtn = document.getElementById('randomNameBtn');
+        if (rndNameBtn) rndNameBtn.addEventListener('click', function () {
+          var nick = generateRandomNickname();
+          state.myName = nick;
+          storage.set(KEYS.profileName, nick);
+          var inp = document.getElementById('myNameInput');
+          if (inp) inp.value = nick;
+          setNameError('');
+          renderAvatarPicker();
+          renderTopView();
+          scheduleAutoPush();
+        });
+        var resetAv = document.getElementById('resetAvatarBtn');
+        if (resetAv) resetAv.addEventListener('click', function () {
+          state.myAvatar = '';
+          storage.set(KEYS.avatar, '');
+          renderAvatarPicker();
           renderTopView();
           scheduleAutoPush();
         });
